@@ -3,10 +3,538 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giovanni Sambo</title>
+  <title>Giovanni Sambo - Aeronautical Engineer · Fluid dynamics for maritime &amp; offshore</title>
+  <meta name="description" content="Giovanni Sambo, MSc Aeronautical Engineer (Politecnico di Milano). Wind tunnel testing and CFD, with an MSc thesis on Flettner rotors for wind-assisted ship propulsion. Focused on maritime, offshore and subsea engineering." />
+  <link rel="canonical" href="https://gsambo-aero.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Giovanni Sambo" />
+  <meta property="og:title" content="Giovanni Sambo - Aeronautical Engineer" />
+  <meta property="og:description" content="Experimental and numerical fluid dynamics for the maritime and offshore world. MSc thesis on Flettner rotors for wind-assisted ship propulsion." />
+  <meta property="og:url" content="https://gsambo-aero.github.io/" />
+  <meta property="og:image" content="https://gsambo-aero.github.io/images/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0e12;
+      --bg2: #13161c;
+      --bg3: #1a1e26;
+      --accent: #c8a96e;
+      --accent2: #7eb8d4;
+      --text: #e8e4dc;
+      --text-muted: #8a8680;
+      --border: rgba(200,169,110,0.15);
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 4rem;
+      background: rgba(12,14,18,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 13px;
+      font-family: var(--mono);
+      color: #c8c4bc;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── NAV TOGGLE (mobile hamburger) ── */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 8rem 4rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,169,110,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1100px;
+      width: 100%;
+    }
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-name {
+      font-family: var(--mono);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    .hero-name span { color: var(--accent); }
+    .hero-title {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-weight: 300;
+      max-width: 480px;
+      line-height: 1.6;
+    }
+    .hero-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 0.65rem 1.5rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent); color: var(--bg); }
+    .btn-outline {
+      border-color: rgba(138,134,128,0.4);
+      color: var(--text-muted);
+    }
+    .btn-outline:hover { border-color: var(--text-muted); background: transparent; color: var(--text); }
+
+    .hero-photo-wrap {
+      position: relative;
+    }
+    .hero-photo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1px solid var(--border);
+      transform: rotate(2deg);
+    }
+    .hero-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      background: var(--bg3);
+      /* placeholder until real photo is added */
+    }
+    .hero-photo-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+    .hero-photo-placeholder svg { opacity: 0.3; }
+
+    /* ── SECTION COMMONS ── */
+    section { padding: 6rem 4rem; }
+    section:not(.hero):not(.contact) > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      color: var(--text);
+    }
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 0 4rem;
+    }
+
+    /* ── ABOUT ── */
+    .about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      max-width: 1100px;
+      align-items: start;
+    }
+    .about-text p {
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+    .about-text p strong { color: var(--text); font-weight: 500; }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .stat-box {
+      border: 0.5px solid var(--border);
+      padding: 1.25rem;
+      background: var(--bg3);
+    }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+    }
+    .about-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .about-photo {
+      aspect-ratio: 1;
+      object-fit: cover;
+      width: 100%;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+    }
+    .about-photo-placeholder {
+      aspect-ratio: 1;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 1rem;
+    }
+    .about-photo-wide {
+      grid-column: span 3;
+      aspect-ratio: 16/7;
+    }
+
+    /* ── PROJECTS ── */
+    .projects { background: var(--bg); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5px;
+      max-width: 1100px;
+      border: 1.5px solid var(--border);
+    }
+    .project-card {
+      position: relative;
+      background: var(--bg2);
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      border: 0.5px solid transparent;
+      transition: border-color 0.3s;
+    }
+    .project-card:hover { border-color: var(--accent); z-index: 1; }
+    .project-card:hover .project-img-wrap::after { opacity: 0.5; }
+    .project-card:hover .project-arrow { transform: translate(3px, -3px); }
+    .project-img-wrap {
+      position: relative;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      background: var(--bg3);
+    }
+    .project-img-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--bg2));
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+    .project-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .project-card:hover .project-img { transform: scale(1.04); }
+    .project-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.5;
+    }
+    .project-info { padding: 1.25rem 1.5rem 1.5rem; }
+    .project-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .project-title {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+    .project-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .project-relevance {
+      margin-top: 0.75rem;
+      padding-top: 0.6rem;
+      border-top: 0.5px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--accent2);
+      letter-spacing: 0.02em;
+    }
+    .project-arrow {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-size: 1.1rem;
+      color: var(--accent);
+      transition: transform 0.2s;
+      opacity: 0;
+    }
+    .project-card:hover .project-arrow { opacity: 1; }
+
+    /* bachelor project cards — half width, less prominent */
+    .project-card-sm {
+      opacity: 0.75;
+      transition: opacity 0.3s, border-color 0.3s;
+    }
+    .project-card-sm:hover { opacity: 1; }
+
+
+    .badge-soon {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      background: rgba(200,169,110,0.15);
+      border: 0.5px solid var(--accent);
+      color: var(--accent);
+      z-index: 2;
+    }
+
+    /* ── SKILLS ── */
+    .skills { background: var(--bg2); }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1px;
+      max-width: 1100px;
+      border: 1px solid var(--border);
+    }
+    .skill-group {
+      padding: 2rem;
+      background: var(--bg2);
+      border: 0.5px solid transparent;
+    }
+    .skill-group-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+    .skill-list { list-style: none; }
+    .skill-list li {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 0.35rem 0;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .skill-list li:last-child { border-bottom: none; }
+    .skill-list li::before {
+      content: '–';
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── CONTACT ── */
+    .contact { background: var(--bg); text-align: center; }
+    .contact-inner { max-width: 560px; margin: 0 auto; }
+    .contact-title {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+    .contact-sub {
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      line-height: 1.8;
+    }
+    .contact-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 4rem;
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer p {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; position: relative; }
+
+      /* hide the desktop inline menu, show hamburger instead */
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        background: rgba(12,14,18,0.97);
+        backdrop-filter: blur(12px);
+        border-bottom: 0.5px solid var(--border);
+        padding: 0.5rem 0;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { width: 100%; }
+      .nav-links a {
+        display: block;
+        padding: 0.85rem 1.5rem;
+        font-size: 14px;
+      }
+      .nav-toggle { display: block; }
+
+      .hero { padding: 7rem 1.5rem 3rem; }
+      .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-photo-wrap { max-width: 260px; margin: 0 auto; }
+
+      section { padding: 4rem 1.5rem; }
+      .divider { margin: 0 1.5rem; }
+
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-photos { grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+      .about-photo-wide { grid-column: span 3; }
+
+      /* force single-column project grid on mobile and clear any
+         explicit column placement that would otherwise create a
+         hidden / off-screen second column */
+      .projects-grid { grid-template-columns: 1fr !important; }
+      .projects-grid > * { grid-column: 1 / -1 !important; }
+
+      .skills-grid { grid-template-columns: 1fr; }
+
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-85QGGEVQND"></script>
   <script>
@@ -15,190 +543,349 @@
     gtag('js', new Date());
     gtag('config', 'G-85QGGEVQND');
   </script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    /* ── SLIDESHOW ── */
-    .slideshow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-    }
-
-    .slide {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      transition: opacity 1.5s ease-in-out;
-    }
-
-    .slide.active { opacity: 1; }
-
-    /* dark overlay so text is always readable */
-    .slideshow::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: rgba(8, 10, 14, 0.62);
-      z-index: 1;
-    }
-
-    /* ── CONTENT ── */
-    .content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .quote {
-      font-family: 'DM Sans', sans-serif;
-      font-size: clamp(1.2rem, 3vw, 2rem);
-      font-weight: 300;
-      color: #e8e4dc;
-      line-height: 1.6;
-      max-width: 700px;
-      letter-spacing: 0.01em;
-    }
-
-    .quote::before {
-      content: '"';
-      font-size: 1.3em;
-      color: #c8a96e;
-      font-family: 'Space Mono', monospace;
-    }
-
-    .quote::after {
-      content: '"';
-      font-size: 1.3em;
-      color: #c8a96e;
-      font-family: 'Space Mono', monospace;
-    }
-
-    .author {
-      margin-top: 1.5rem;
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #c8a96e;
-    }
-
-    .hint {
-      position: fixed;
-      bottom: 2.5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: rgba(232, 228, 220, 0.4);
-      z-index: 2;
-      animation: pulse 2.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 0.9; }
-    }
-
-    /* ── NAME (top left) ── */
-    .name-tag {
-      position: fixed;
-      top: 2rem;
-      left: 2.5rem;
-      font-family: 'Space Mono', monospace;
-      font-size: 13px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #c8a96e;
-      z-index: 2;
-    }
-
-    /* dots indicator */
-    .dots {
-      position: fixed;
-      bottom: 5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      z-index: 2;
-    }
-
-    .dot {
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: #c8a96e;
-      opacity: 0.3;
-      transition: opacity 0.4s;
-    }
-
-    .dot.active { opacity: 1; }
-  </style>
 </head>
-<body onclick="window.location.href='portfolio.html'">
+<body>
 
-  <!-- SLIDESHOW -->
-  <div class="slideshow" id="slideshow">
-    <div class="slide active" style="background-image: url('images/windtunnel-flettner.jpeg');"></div>
-    <div class="slide" style="background-image: url('images/Pipistrel_flight.png');"></div>
-    <div class="slide" style="background-image: url('images/CFD_front_wing.png');"></div>
-    <div class="slide" style="background-image: url('images/bus-windtunnel.jpeg');"></div>
-    <div class="slide" style="background-image: url('images/drone-maturita.jpeg');"></div>
-  </div>
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">G. Sambo</a>
+    <button class="nav-toggle" aria-label="Toggle navigation menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#extra">Beyond</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="giovanni-sambo-cv.pdf" download style="color:var(--accent);border:0.5px solid var(--accent);padding:0.3rem 0.9rem;">CV ↓</a></li>
+    </ul>
+  </nav>
 
-  <!-- NAME -->
-  <div class="name-tag">G. Sambo</div>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <p class="hero-tag">Aeronautical Engineer · MSc Politecnico di Milano · Maritime &amp; Offshore</p>
+        <h1 class="hero-name">Giovanni<br><span>Sambo</span></h1>
+        <p class="hero-title">
+          I study how fluids push on structures: rotor sails on ships, wind turbines, wings and vehicles.
+          Wind tunnel testing and CFD, now pointed at the maritime and offshore world.
+        </p>
+        <div class="hero-links">
+          <a href="#projects" class="btn">View Projects</a>
+          <a href="mailto:giosambo2001@gmail.com" class="btn btn-outline">Get in touch</a>
+          <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" class="btn btn-outline">LinkedIn</a>
+        </div>
+      </div>
 
-  <!-- QUOTE -->
-  <div class="content">
-    <p class="quote">Cerco sempre di fare ciò che non sono capace di fare, per imparare come farlo.</p>
-    <p class="author">— Pablo Picasso</p>
-  </div>
+      <div class="hero-photo-wrap">
+        <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo" />
+      </div>
+    </div>
+  </section>
 
-  <!-- DOTS -->
-  <div class="dots" id="dots">
-    <div class="dot active"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-    <div class="dot"></div>
-  </div>
+  <hr class="divider" />
 
-  <!-- HINT -->
-  <p class="hint">Click anywhere to enter</p>
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <p class="section-label">About me</p>
+        <h2 class="section-title" style="margin-bottom:1.5rem;">Building things,<br>understanding why they work.</h2>
+        <p>
+          I'm an aeronautical engineer (MSc, Politecnico di Milano, October 2026). My thesis studied <strong>Flettner rotors</strong>, spinning cylinders that use the Magnus effect to give ships wind-assisted propulsion: a wind tunnel campaign reaching full-scale Reynolds numbers, extended with OpenFOAM CFD on an HPC cluster.
+        </p>
+        <p>
+          That project pointed me toward the sea. I'm now focusing on <strong>maritime, offshore and subsea engineering</strong>: offshore wind, marine hydrodynamics and underwater robotics. The toolbox carries over directly: the same RANS solvers, the same experimental discipline, the same habit of validating models against measurements.
+        </p>
+        <p>
+          The water is also familiar ground. I hold an <strong>Advanced scuba diving</strong> certification, grew up on multi-day sailing trips, worked as a lifeguard and played competitive water polo for years, captaining the Under 17 team. I'm comfortable at sea, and I work best in teams that depend on each other.
+        </p>
+        <div class="about-stats">
+          <div class="stat-box">
+            <div class="stat-num">1:6</div>
+            <div class="stat-label">Scale rotor sail tested at full-scale Re</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">8</div>
+            <div class="stat-label">Missions in a Pipistrel flight test campaign</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">9M</div>
+            <div class="stat-label">Cells in OpenFOAM validation meshes</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">ADV</div>
+            <div class="stat-label">Scuba diver · sailor · water polo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-photos">
+        <img src="images/pipistrel-team.jpeg" alt="Pipistrel flight test team" class="about-photo about-photo-wide" />
+        <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="about-photo" />
+        <img src="images/drone-job.jpeg" alt="Building the drone" class="about-photo" />
+        <img src="images/team_pallanuoto.jpeg" alt="Water polo team" class="about-photo" />
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- PROJECTS -->
+  <section class="projects" id="projects">
+    <p class="section-label">Work</p>
+    <h2 class="section-title">Projects</h2>
+
+    <div class="projects-grid">
+
+      <!-- 1. Flettner Rotor: MSc thesis -->
+      <a href="projects/flettner-rotor.html" class="project-card">
+        <span class="badge-soon">Completed</span>
+        <div class="project-img-wrap">
+          <img src="images/windtunnel-flettner.jpeg" alt="Flettner Rotor wind tunnel" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">MSc Thesis · Wind · Experimental</p>
+          <h3 class="project-title">Flettner Rotor - Magnus Effect for Ship Propulsion</h3>
+          <p class="project-desc">Wind tunnel campaign and OpenFOAM CFD on a finite, endplated rotor sail, from critical to supercritical Reynolds numbers.</p>
+          <p class="project-relevance">Maritime · wind-assisted ship propulsion (WASP)</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 4. Wind Turbine -->
+      <a href="projects/wind-turbine.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/turbina_eolica.png" alt="Wind turbine design" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">Wind Energy · Aeroelasticity</p>
+          <h3 class="project-title">2.3 MW Wind Turbine Design</h3>
+          <p class="project-desc">Multidisciplinary aero-servo-elastic design of an IEC Class IA wind turbine, minimising Cost of Energy.</p>
+          <p class="project-relevance">Offshore · rotor aeroelastics and IEC load cases, the base of offshore wind design</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 2. Flight Testing -->
+      <a href="projects/flight-testing.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/Pipistrel_flight.jpg" alt="Pipistrel Virus SW121A" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">Flight Testing · Industry · 2025</p>
+          <h3 class="project-title">Flight Testing - Pipistrel Virus SW121A &amp; Velis Electro</h3>
+          <p class="project-desc">Flight test campaign with Pipistrel Italia on a conventional and a fully electric aircraft: flight cards, DEWESoft data acquisition, stall and performance analysis.</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 3. CFD F1 -->
+      <a href="projects/f1-cfd.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/CFD_front_wing.png" alt="F1 front wing CFD" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">CFD · SU2 · Motorsport</p>
+          <h3 class="project-title">CFD Analysis - Formula 1 Front Wing</h3>
+          <p class="project-desc">Unsteady compressible URANS simulations to investigate ground effect and porpoising on an F1 front wing.</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 5. Bus Aero -->
+      <a href="projects/bus-aerodynamics.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/bus-windtunnel.jpeg" alt="Bus wind tunnel aerodynamics" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">CFD · OpenFOAM · Experimental</p>
+          <h3 class="project-title">Aerodynamic Drag Reduction - Travel Bus</h3>
+          <p class="project-desc">OpenFOAM simulations and wind tunnel validation to reduce aerodynamic drag on a full-scale touring bus.</p>
+          <p class="project-relevance">Transferable · the same OpenFOAM RANS workflow used for hull and ROV hydrodynamics</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 6. eVTOL PIV -->
+      <a href="projects/evtol-piv.html" class="project-card">
+        <div class="project-img-wrap" style="position:relative;">
+          <div class="slider" id="evtol-slider" style="display:flex; width:100%; height:100%; transition: none;">
+            <img src="images/airfoil-lab.jpeg" alt="eVTOL PIV lab" class="project-img" style="min-width:100%; flex-shrink:0;" />
+            <img src="images/sperimentazione_PIV.jpg" alt="PIV visualisation" class="project-img" style="min-width:100%; flex-shrink:0;" />
+          </div>
+          <button onclick="event.preventDefault(); slideEvtol(-1)" style="position:absolute;left:0.5rem;top:50%;transform:translateY(-50%);background:rgba(12,14,18,0.7);border:0.5px solid rgba(200,169,110,0.4);color:#c8a96e;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;z-index:3;">‹</button>
+          <button onclick="event.preventDefault(); slideEvtol(1)" style="position:absolute;right:0.5rem;top:50%;transform:translateY(-50%);background:rgba(12,14,18,0.7);border:0.5px solid rgba(200,169,110,0.4);color:#c8a96e;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;z-index:3;">›</button>
+          <div style="position:absolute;bottom:0.5rem;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:3;">
+            <span id="dot-0" style="width:5px;height:5px;border-radius:50%;background:#c8a96e;opacity:1;"></span>
+            <span id="dot-1" style="width:5px;height:5px;border-radius:50%;background:#c8a96e;opacity:0.3;"></span>
+          </div>
+        </div>
+        <div class="project-info">
+          <p class="project-tag">Experimental · PIV · Wind tunnel</p>
+          <h3 class="project-title">Wind Tunnel Laboratory Campaigns</h3>
+          <p class="project-desc">Three wind tunnel laboratory sessions covering aerodynamic force measurements, flow visualization, and PIV analysis of vortex dynamics in a side-by-side eVTOL rotor configuration.</p>
+          <p class="project-relevance">Transferable · force balances and PIV are standard tools in towing tanks too</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- 7. Truck Rollover -->
+      <a href="projects/truck-rollover.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/wind-truck.png" alt="Truck crosswind simulation" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">MATLAB · Dynamics · Wind</p>
+          <h3 class="project-title">Heavy Truck Crosswind Rollover</h3>
+          <p class="project-desc">Multi-DOF stability simulation of a heavy truck under transient crosswind conditions.</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <!-- WHERE IT ALL STARTED divider -->
+      <div style="grid-column: 1 / -1; padding: 1.5rem 1.5rem 0.5rem; border-top: 0.5px solid var(--border); margin-top: 0.5rem;">
+        <p style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted);">Where it all started</p>
+      </div>
+
+      <!-- 8. Drone Maturità -->
+      <a href="projects/drone-maturita.html" class="project-card project-card-sm" style="grid-column: 2 / 3;">
+        <div class="project-img-wrap">
+          <img src="images/drone-maturita.jpeg" alt="High school drone project" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">Where it started · 2019</p>
+          <h3 class="project-title">High School Drone Project</h3>
+          <p class="project-desc">Self-built drone for my high school final exam - the moment I knew engineering was the right choice.</p>
+          <p class="project-relevance">Robotics · brushless thrusters, ESCs and IMU-based control, the core of an ROV</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="skills" id="skills">
+    <p class="section-label">Technical stack</p>
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-grid">
+      <div class="skill-group">
+        <p class="skill-group-title">CFD & Simulation</p>
+        <ul class="skill-list">
+          <li>OpenFOAM - RANS / URANS, SST &amp; SST-LM</li>
+          <li>SU2 - compressible RANS / URANS</li>
+          <li>XFOIL - airfoil analysis</li>
+          <li>ParaView - post-processing</li>
+          <li>Mesh convergence &amp; validation</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <p class="skill-group-title">Experimental</p>
+        <ul class="skill-list">
+          <li>Wind tunnel testing (GVPM, PoliMi)</li>
+          <li>Strain-gauge force balances</li>
+          <li>Surface pressure measurements</li>
+          <li>PIV &amp; hot-wire anemometry</li>
+          <li>Smoke flow visualisation</li>
+          <li>Flight test DAQ - DEWESoft</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <p class="skill-group-title">Wind Energy</p>
+        <ul class="skill-list">
+          <li>Cp-Lambda - aero-servo-elastic (BEM)</li>
+          <li>BECAS &amp; RotorCS - blade structures</li>
+          <li>TurbSim - IEC 61400-1 wind fields</li>
+          <li>DLC load assessment</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <p class="skill-group-title">Programming & HPC</p>
+        <ul class="skill-list">
+          <li>MATLAB - advanced</li>
+          <li>Python - scripting</li>
+          <li>C</li>
+          <li>Linux HPC cluster (SGE), Bash</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <p class="skill-group-title">CAD</p>
+        <ul class="skill-list">
+          <li>SolidWorks</li>
+          <li>Autodesk Inventor</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <p class="skill-group-title">Languages</p>
+        <ul class="skill-list">
+          <li>Italian - native</li>
+          <li>English - professional</li>
+          <li>Spanish - basic</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <hr class="divider" />
+
+  <!-- BEYOND ENGINEERING -->
+  <section class="projects" id="extra" style="background:var(--bg2);">
+    <p class="section-label">Beyond Engineering</p>
+    <h2 class="section-title">Life outside the lab</h2>
+    <div class="projects-grid" style="max-width:400px; margin-left:max(0px, calc((100% - 1100px) / 2)); margin-right:auto;">
+      <a href="extra.html" class="project-card">
+        <div class="project-img-wrap">
+          <img src="images/personal-3.jpeg" alt="Beyond Engineering" class="project-img">
+        </div>
+        <div class="project-info">
+          <p class="project-tag">Sport · Travel · People</p>
+          <h3 class="project-title">Who I am beyond the equations</h3>
+          <p class="project-desc">Water polo, sailing and diving, Erasmus in Seville, 22 countries, and the jobs that had nothing to do with aerospace.</p>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="contact-inner">
+      <p class="section-label">Get in touch</p>
+      <h2 class="contact-title">Let's talk.</h2>
+      <p class="contact-sub">
+        I graduated in October 2026 with an MSc in Aeronautical Engineering from Politecnico di Milano and I'm available immediately.
+        Open to roles in offshore and marine engineering, subsea robotics, hydro- and aerodynamics, CFD and wind energy, in Italy and across Europe.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:giosambo2001@gmail.com" class="btn">Email me</a>
+        <a href="giovanni-sambo-cv.pdf" download class="btn">Download CV ↓</a>
+        <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" class="btn btn-outline">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Giovanni Sambo</p>
+    <p>Politecnico di Milano · MSc Aeronautical Engineering</p>
+  </footer>
 
   <script>
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot');
-    let current = 0;
-
-    function nextSlide() {
-      slides[current].classList.remove('active');
-      dots[current].classList.remove('active');
-      current = (current + 1) % slides.length;
-      slides[current].classList.add('active');
-      dots[current].classList.add('active');
+    let evtolIdx = 0;
+    function slideEvtol(dir) {
+      const slider = document.getElementById('evtol-slider');
+      const imgs = slider.querySelectorAll('img');
+      evtolIdx = (evtolIdx + dir + imgs.length) % imgs.length;
+      slider.style.transition = 'transform 0.35s ease';
+      slider.style.transform = 'translateX(-' + (evtolIdx * 100) + '%)';
+      document.getElementById('dot-0').style.opacity = evtolIdx === 0 ? '1' : '0.3';
+      document.getElementById('dot-1').style.opacity = evtolIdx === 1 ? '1' : '0.3';
     }
-
-    setInterval(nextSlide, 4000);
   </script>
-
 </body>
 </html>
