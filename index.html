@@ -167,21 +167,23 @@
 
     .hero-photo-wrap {
       position: relative;
+      width: min(340px, 100%);
+      justify-self: center;
     }
     .hero-photo-wrap::before {
+      /* thin ring: the surface of the spinning cylinder */
       content: '';
       position: absolute;
-      inset: -8px;
-      border: 1px solid var(--border);
-      transform: rotate(2deg);
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,169,110,.35);
     }
     .hero-photo {
       width: 100%;
-      aspect-ratio: 3/4;
+      aspect-ratio: 1;
       object-fit: cover;
       display: block;
       background: var(--bg3);
-      /* placeholder until real photo is added */
     }
     .hero-photo-placeholder {
       width: 100%;
@@ -554,7 +556,25 @@
     .name-line { display: block; overflow: hidden; padding-bottom: .06em; }
     .name-line > span { display: inline-block; }
     .hero-photo-wrap { overflow: visible; }
-    .hero-photo-clip { overflow: hidden; position: relative; }
+    .hero-photo-clip {
+      overflow: hidden; position: relative; border-radius: 50%;
+      aspect-ratio: 1; background: var(--bg3);
+      -webkit-mask-image: -webkit-radial-gradient(white, black); /* keeps the circle clean while children scale */
+    }
+    /* photo sequence: each one fades and settles in over the previous */
+    .hero-seq {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transform: scale(1.08);
+      transition: opacity 1.2s var(--ease-out-quint), transform 4.5s var(--ease-out-quint);
+    }
+    .hero-seq.is-on { opacity: 1; transform: scale(1); z-index: 1; }
+    .hero-seq.is-prev { opacity: 1; transform: scale(1); z-index: 0; }
+    .hero-seq-label {
+      position: absolute; left: 50%; bottom: -2.4rem; transform: translateX(-50%);
+      white-space: nowrap; font-family: var(--mono); font-size: 10px;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+      transition: opacity .4s var(--ease-state);
+    }
 
     /* scroll reveals (only hidden when JS runs) */
     .js [data-reveal] {
@@ -616,7 +636,7 @@
 
       .hero { padding: 7rem 1.5rem 3rem; }
       .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
-      .hero-photo-wrap { max-width: 260px; margin: 0 auto; }
+      .hero-photo-wrap { width: 240px; margin: 0 auto 2.5rem; }
 
       section { padding: 4rem 1.5rem; }
       .divider { margin: 0 1.5rem; }
@@ -691,9 +711,17 @@
       </div>
 
       <div class="hero-photo-wrap appear appear--fade" style="--d:.3s">
-        <div class="hero-photo-clip">
-          <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo appear appear--photo" style="--d:.3s" />
+        <div class="hero-photo-clip appear appear--photo" style="--d:.3s">
+          <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo hero-seq is-on" data-label="Wind tunnel model prep" />
+          <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="hero-photo hero-seq" data-label="Flettner rotor · MSc thesis" loading="lazy" decoding="async" />
+          <img src="images/Pipistrel_flight.jpg" alt="Cockpit during the Pipistrel flight test campaign" class="hero-photo hero-seq" data-label="Flight testing · Pipistrel" loading="lazy" decoding="async" />
+          <img src="images/bus-windtunnel.jpeg" alt="Bus model in the wind tunnel" class="hero-photo hero-seq" data-label="Bus drag reduction" loading="lazy" decoding="async" />
+          <img src="images/CFD_front_wing.png" alt="CFD of an F1 front wing in ground effect" class="hero-photo hero-seq" data-label="CFD · F1 front wing" loading="lazy" decoding="async" />
+          <img src="images/airfoil-lab.jpeg" alt="Wing model in the PIV wind tunnel" class="hero-photo hero-seq" data-label="Wind tunnel lab · PIV" loading="lazy" decoding="async" />
+          <img src="images/sperimentazione_PIV.jpg" alt="PIV mean velocity field" class="hero-photo hero-seq" data-label="PIV vector field" loading="lazy" decoding="async" />
+          <img src="images/drone-maturita.jpeg" alt="Self-built high school drone" class="hero-photo hero-seq" data-label="Where it started · drone" loading="lazy" decoding="async" />
         </div>
+        <p class="hero-seq-label" aria-live="polite">Wind tunnel model prep</p>
       </div>
     </div>
     <p class="hero-caption appear appear--fade" style="--d:1.4s">Live: potential flow past a <b>spinning cylinder</b>. The Magnus effect behind my thesis on rotor sails.<span class="hint"> Move your cursor up or down to change the spin.</span></p>
@@ -1103,8 +1131,33 @@
         if (e.target.closest('a')) { menu.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
       });
 
+      /* photo sequence inside the cylinder */
+      var seq = Array.prototype.slice.call(document.querySelectorAll('.hero-seq'));
+      var seqLabel = document.querySelector('.hero-seq-label');
+      var seqIdx = 0, seqTimer = 0, heroVisible = true;
+      function nextPhoto() {
+        var prev = seq[seqIdx];
+        seqIdx = (seqIdx + 1) % seq.length;
+        var cur = seq[seqIdx];
+        seq.forEach(function (im) { im.classList.remove('is-prev'); });
+        prev.classList.remove('is-on'); prev.classList.add('is-prev');
+        cur.classList.add('is-on');
+        if (seqLabel) seqLabel.textContent = cur.dataset.label || '';
+      }
+      function runSeq() {
+        clearInterval(seqTimer);
+        if (!reduce && heroVisible && !document.hidden && seq.length > 1) seqTimer = setInterval(nextPhoto, 3800);
+      }
+      seq.slice(1).forEach(function (im) { im.loading = 'eager'; });   // warm the cache for smooth fades
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; runSeq(); })
+          .observe(document.querySelector('.hero'));
+      }
+      document.addEventListener('visibilitychange', runSeq);
+      runSeq();
+
       /* signature: potential flow past a spinning cylinder (Magnus effect).
-         The cylinder sits behind the portrait; particles stream around it. */
+         The cylinder is the round photo frame; particles stream around it. */
       var hero = document.querySelector('.hero');
       var canvas = document.querySelector('.hero-flow');
       var photo = document.querySelector('.hero-photo-wrap');
@@ -1135,7 +1188,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         cx = pr.left - hr.left + pr.width / 2;
         cy = pr.top - hr.top + pr.height / 2;
-        R = Math.min(pr.width, pr.height) * 0.55;
+        R = pr.width / 2 + 10;
         U = Math.max(45, Math.min(80, W / 18));
         gammaTarget = G0 * Math.PI * U * R;
         if (!gamma) gamma = gammaTarget;
