@@ -371,6 +371,15 @@
       line-height: 1.3;
       margin-bottom: 0.5rem;
     }
+    .project-skills {
+      list-style: none; display: flex; flex-wrap: wrap; gap: .35rem;
+      margin: .15rem 0 .75rem;
+    }
+    .project-skills li {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .03em; line-height: 1.4;
+      color: #c8c4bc; padding: .2rem .5rem;
+      border: 0.5px solid rgba(200,169,110,.3); background: rgba(200,169,110,.05);
+    }
     .project-desc {
       font-size: 13px;
       color: var(--text-muted);
@@ -531,8 +540,13 @@
       padding: .6rem .8rem; background: rgba(12,14,18,.72); backdrop-filter: blur(4px);
     }
     .hero-caption b { color: var(--accent2); font-weight: 400; }
-    .hero-caption .hint { display: none; }
-    @media (hover: hover) { .hero-caption .hint { display: inline; } }
+    .flow-panel { text-align: left; width: 300px; max-width: none; padding: .8rem 1rem; border: 0.5px solid var(--border); }
+    .flow-panel p { margin-bottom: .6rem; }
+    .flow-panel label { text-transform: none; letter-spacing: .06em; font-size: 11px; display: flex; justify-content: space-between; gap: 1rem; color: var(--text); }
+    .flow-panel output { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .flow-panel input[type=range] { width: 100%; height: 28px; margin: .2rem 0 .3rem; accent-color: var(--accent); cursor: pointer; }
+    .flow-panel .flow-read { margin: 0; text-transform: none; letter-spacing: .04em; font-size: 11px; }
+    .flow-panel sub { font-size: 8px; }
 
     /* entrance choreography: rest state is visible, hiding only via fill-mode */
     .appear {
@@ -658,7 +672,9 @@
       nav.is-scrolled { padding-top: 1rem; padding-bottom: 1rem; }
       .nav-toggle { min-width: 44px; min-height: 44px; }
       .hero::after { background: linear-gradient(180deg, rgba(12,14,18,.15) 0%, rgba(12,14,18,.85) 55%, rgba(12,14,18,.95) 100%); }
-      .hero-caption { position: relative; right: auto; bottom: auto; margin: 2.5rem auto 0; text-align: center; padding: 0 1.5rem; }
+      .hero-caption { position: relative; right: auto; bottom: auto; margin: 2.5rem auto 0; }
+      .flow-panel { width: 100%; max-width: 340px; }
+      .flow-panel input[type=range] { height: 44px; }
       .hero { flex-direction: column; justify-content: center; }
     }
   </style>
@@ -713,18 +729,23 @@
       <div class="hero-photo-wrap appear appear--fade" style="--d:.3s">
         <div class="hero-photo-clip appear appear--photo" style="--d:.3s">
           <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo hero-seq is-on" data-label="Wind tunnel model prep" />
-          <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="hero-photo hero-seq" data-label="Flettner rotor · MSc thesis" loading="lazy" decoding="async" />
-          <img src="images/Pipistrel_flight.jpg" alt="Cockpit during the Pipistrel flight test campaign" class="hero-photo hero-seq" data-label="Flight testing · Pipistrel" loading="lazy" decoding="async" />
-          <img src="images/bus-windtunnel.jpeg" alt="Bus model in the wind tunnel" class="hero-photo hero-seq" data-label="Bus drag reduction" loading="lazy" decoding="async" />
-          <img src="images/CFD_front_wing.png" alt="CFD of an F1 front wing in ground effect" class="hero-photo hero-seq" data-label="CFD · F1 front wing" loading="lazy" decoding="async" />
-          <img src="images/airfoil-lab.jpeg" alt="Wing model in the PIV wind tunnel" class="hero-photo hero-seq" data-label="Wind tunnel lab · PIV" loading="lazy" decoding="async" />
+          <img src="images/windtunnel-flettner.webp" alt="Flettner rotor in the GVPM wind tunnel" class="hero-photo hero-seq" data-label="Flettner rotor · MSc thesis" loading="lazy" decoding="async" />
+          <img src="images/Pipistrel_flight.webp" alt="Cockpit during the Pipistrel flight test campaign" class="hero-photo hero-seq" data-label="Flight testing · Pipistrel" loading="lazy" decoding="async" />
+          <img src="images/bus-windtunnel.webp" alt="Bus model in the wind tunnel" class="hero-photo hero-seq" data-label="Bus drag reduction" loading="lazy" decoding="async" />
+          <img src="images/CFD_front_wing.webp" alt="CFD of an F1 front wing in ground effect" class="hero-photo hero-seq" data-label="CFD · F1 front wing" loading="lazy" decoding="async" />
+          <img src="images/airfoil-lab.webp" alt="Wing model in the PIV wind tunnel" class="hero-photo hero-seq" data-label="Wind tunnel lab · PIV" loading="lazy" decoding="async" />
           <img src="images/sperimentazione_PIV.jpg" alt="PIV mean velocity field" class="hero-photo hero-seq" data-label="PIV vector field" loading="lazy" decoding="async" />
-          <img src="images/drone-maturita.jpeg" alt="Self-built high school drone" class="hero-photo hero-seq" data-label="Where it started · drone" loading="lazy" decoding="async" />
+          <img src="images/drone-maturita.webp" alt="Self-built high school drone" class="hero-photo hero-seq" data-label="Where it started · drone" loading="lazy" decoding="async" />
         </div>
         <p class="hero-seq-label" aria-live="polite">Wind tunnel model prep</p>
       </div>
     </div>
-    <p class="hero-caption appear appear--fade" style="--d:1.4s">Live: potential flow past a <b>spinning cylinder</b>. The Magnus effect behind my thesis on rotor sails.<span class="hint"> Move your cursor up or down to change the spin.</span></p>
+    <div class="hero-caption flow-panel appear appear--fade" style="--d:1.4s">
+      <p>Live: potential flow past a <b>spinning cylinder</b>, the Magnus effect behind my thesis on rotor sails.</p>
+      <label for="spin">Spin ratio α = ωR/U <output id="spin-val" for="spin">0.65</output></label>
+      <input type="range" id="spin" min="0" max="2.5" step="0.05" value="0.65" />
+      <p class="flow-read">Ideal (inviscid) lift coefficient C<sub>L</sub> = 2πα = <output id="cl-val">4.08</output></p>
+    </div>
   </section>
 
   <hr class="divider" />
@@ -765,9 +786,9 @@
       </div>
 
       <div class="about-photos" data-stagger="110">
-        <img src="images/pipistrel-team.jpeg" alt="Pipistrel flight test team" class="about-photo about-photo-wide" loading="lazy" data-reveal="scale" />
-        <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="about-photo" loading="lazy" data-reveal="scale" />
-        <img src="images/drone-job.jpeg" alt="Building the drone" class="about-photo" loading="lazy" data-reveal="scale" />
+        <img src="images/pipistrel-team.webp" alt="Pipistrel flight test team" class="about-photo about-photo-wide" loading="lazy" data-reveal="scale" />
+        <img src="images/windtunnel-flettner.webp" alt="Flettner rotor in the GVPM wind tunnel" class="about-photo" loading="lazy" data-reveal="scale" />
+        <img src="images/drone-job.webp" alt="Building the drone" class="about-photo" loading="lazy" data-reveal="scale" />
         <img src="images/team_pallanuoto.jpeg" alt="Water polo team" class="about-photo" loading="lazy" data-reveal="scale" />
       </div>
     </div>
@@ -786,11 +807,12 @@
       <a href="projects/flettner-rotor.html" class="project-card" data-reveal>
         <span class="badge-soon">Completed</span>
         <div class="project-img-wrap">
-          <img src="images/windtunnel-flettner.jpeg" alt="Flettner Rotor wind tunnel" class="project-img" loading="lazy">
+          <img src="images/windtunnel-flettner.webp" alt="Flettner Rotor wind tunnel" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">MSc Thesis · Wind · Experimental</p>
           <h3 class="project-title">Flettner Rotor - Magnus Effect for Ship Propulsion</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>Wind tunnel testing</li><li>Strain-gauge balance</li><li>Surface pressure</li><li>Smoke visualisation</li><li>OpenFOAM RANS/URANS</li><li>HPC cluster</li><li>MATLAB</li><li>ParaView</li></ul>
           <p class="project-desc">Wind tunnel campaign and OpenFOAM CFD on a finite, endplated rotor sail, from critical to supercritical Reynolds numbers.</p>
           <p class="project-relevance">Maritime · wind-assisted ship propulsion (WASP)</p>
         </div>
@@ -800,11 +822,12 @@
       <!-- 4. Wind Turbine -->
       <a href="projects/wind-turbine.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/turbina_eolica.png" alt="Wind turbine design" class="project-img" loading="lazy">
+          <img src="images/turbina_eolica.webp" alt="Wind turbine design" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Wind Energy · Aeroelasticity</p>
           <h3 class="project-title">2.3 MW Wind Turbine Design</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>Cp-Lambda (BEM)</li><li>BECAS</li><li>RotorCS</li><li>TurbSim</li><li>IEC 61400 DLCs</li><li>Pitch &amp; torque control</li><li>MATLAB</li></ul>
           <p class="project-desc">Multidisciplinary aero-servo-elastic design of an IEC Class IA wind turbine, minimising Cost of Energy.</p>
           <p class="project-relevance">Offshore · rotor aeroelastics and IEC load cases, the base of offshore wind design</p>
         </div>
@@ -814,11 +837,12 @@
       <!-- 2. Flight Testing -->
       <a href="projects/flight-testing.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/Pipistrel_flight.jpg" alt="Pipistrel Virus SW121A" class="project-img" loading="lazy">
+          <img src="images/Pipistrel_flight.webp" alt="Pipistrel Virus SW121A" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Flight Testing · Industry · 2025</p>
           <h3 class="project-title">Flight Testing - Pipistrel Virus SW121A &amp; Velis Electro</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>Flight test cards</li><li>DEWESoftX</li><li>RTK GPS</li><li>CS-23 / CS-LSA</li><li>Performance &amp; stability analysis</li></ul>
           <p class="project-desc">Flight test campaign with Pipistrel Italia on a conventional and a fully electric aircraft: flight cards, DEWESoft data acquisition, stall and performance analysis.</p>
         </div>
         <span class="project-arrow">↗</span>
@@ -827,11 +851,12 @@
       <!-- 3. CFD F1 -->
       <a href="projects/f1-cfd.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/CFD_front_wing.png" alt="F1 front wing CFD" class="project-img" loading="lazy">
+          <img src="images/CFD_front_wing.webp" alt="F1 front wing CFD" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">CFD · SU2 · Motorsport</p>
           <h3 class="project-title">CFD Analysis - Formula 1 Front Wing</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>SU2</li><li>RANS / URANS</li><li>SA vs SST turbulence</li><li>Hybrid meshing, y⁺ = 1</li><li>Convergence studies</li></ul>
           <p class="project-desc">Unsteady compressible URANS simulations to investigate ground effect and porpoising on an F1 front wing.</p>
         </div>
         <span class="project-arrow">↗</span>
@@ -840,11 +865,12 @@
       <!-- 5. Bus Aero -->
       <a href="projects/bus-aerodynamics.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/bus-windtunnel.jpeg" alt="Bus wind tunnel aerodynamics" class="project-img" loading="lazy">
+          <img src="images/bus-windtunnel.webp" alt="Bus wind tunnel aerodynamics" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">CFD · OpenFOAM · Experimental</p>
           <h3 class="project-title">Aerodynamic Drag Reduction - Travel Bus</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>OpenFOAM simpleFoam</li><li>k-ω SST</li><li>SolidWorks</li><li>3D printing</li><li>Load cell &amp; Pitot</li><li>CFD validation</li></ul>
           <p class="project-desc">OpenFOAM simulations and wind tunnel validation to reduce aerodynamic drag on a full-scale touring bus.</p>
           <p class="project-relevance">Transferable · the same OpenFOAM RANS workflow used for hull and ROV hydrodynamics</p>
         </div>
@@ -855,7 +881,7 @@
       <a href="projects/evtol-piv.html" class="project-card" data-reveal>
         <div class="project-img-wrap" style="position:relative;">
           <div class="slider" id="evtol-slider" style="display:flex; width:100%; height:100%; transition: none;">
-            <img src="images/airfoil-lab.jpeg" alt="eVTOL PIV lab" class="project-img" style="min-width:100%; flex-shrink:0;" />
+            <img src="images/airfoil-lab.webp" alt="eVTOL PIV lab" class="project-img" style="min-width:100%; flex-shrink:0;" />
             <img src="images/sperimentazione_PIV.jpg" alt="PIV visualisation" class="project-img" style="min-width:100%; flex-shrink:0;" />
           </div>
           <button onclick="event.preventDefault(); slideEvtol(-1)" style="position:absolute;left:0.5rem;top:50%;transform:translateY(-50%);background:rgba(12,14,18,0.7);border:0.5px solid rgba(200,169,110,0.4);color:#c8a96e;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;z-index:3;">‹</button>
@@ -868,6 +894,7 @@
         <div class="project-info">
           <p class="project-tag">Experimental · PIV · Wind tunnel</p>
           <h3 class="project-title">Wind Tunnel Laboratory Campaigns</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>Force balance calibration</li><li>Pressure taps</li><li>Hot-wire anemometry</li><li>PIV</li><li>XFOIL</li><li>MATLAB</li></ul>
           <p class="project-desc">Three wind tunnel laboratory sessions covering aerodynamic force measurements, flow visualization, and PIV analysis of vortex dynamics in a side-by-side eVTOL rotor configuration.</p>
           <p class="project-relevance">Transferable · force balances and PIV are standard tools in towing tanks too</p>
         </div>
@@ -877,11 +904,12 @@
       <!-- 7. Truck Rollover -->
       <a href="projects/truck-rollover.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/wind-truck.png" alt="Truck crosswind simulation" class="project-img" loading="lazy">
+          <img src="images/wind-truck.webp" alt="Truck crosswind simulation" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">MATLAB · Dynamics · Wind</p>
           <h3 class="project-title">Heavy Truck Crosswind Rollover</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>MATLAB</li><li>Multi-DOF dynamics</li><li>Pacejka tyre model</li><li>Stochastic wind fields</li><li>Parametric optimisation</li></ul>
           <p class="project-desc">Multi-DOF stability simulation of a heavy truck under transient crosswind conditions.</p>
         </div>
         <span class="project-arrow">↗</span>
@@ -895,11 +923,12 @@
       <!-- 8. Drone Maturità -->
       <a href="projects/drone-maturita.html" class="project-card project-card-sm" data-reveal style="grid-column: 2 / 3;">
         <div class="project-img-wrap">
-          <img src="images/drone-maturita.jpeg" alt="High school drone project" class="project-img" loading="lazy">
+          <img src="images/drone-maturita.webp" alt="High school drone project" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Where it started · 2019</p>
           <h3 class="project-title">High School Drone Project</h3>
+          <ul class="project-skills" aria-label="Skills used"><li>Brushless motors &amp; ESCs</li><li>IMU flight controller</li><li>GPS</li><li>Soldering</li><li>LED circuit design</li></ul>
           <p class="project-desc">Self-built drone for my high school final exam - the moment I knew engineering was the right choice.</p>
           <p class="project-relevance">Robotics · brushless thrusters, ESCs and IMU-based control, the core of an ROV</p>
         </div>
@@ -982,7 +1011,7 @@
     <div class="projects-grid" style="max-width:400px; margin-left:max(0px, calc((100% - 1100px) / 2)); margin-right:auto;">
       <a href="extra.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/personal-3.jpeg" alt="Beyond Engineering" class="project-img" loading="lazy">
+          <img src="images/personal-3.webp" alt="Beyond Engineering" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Sport · Travel · People</p>
@@ -1164,7 +1193,10 @@
       if (!canvas || !canvas.getContext) return;
       var ctx = canvas.getContext('2d');
       var W, H, dpr, cx, cy, R, U = 70, gamma = 0, gammaTarget = 0, parts = [], visible = true, raf = 0;
-      var G0 = 1.3; // circulation as a multiple of pi*U*R (below 4: stagnation points stay on the surface)
+      // spin ratio alpha = omega*R/U; circulation Gamma = 2*pi*R*(omega*R) = 2*pi*alpha*U*R; ideal C_L = 2*pi*alpha
+      var spinIn = document.getElementById('spin'), spinOut = document.getElementById('spin-val'), clOut = document.getElementById('cl-val');
+      var alpha = spinIn ? parseFloat(spinIn.value) : 0.65;
+      function gammaFor(a) { return 2 * a * Math.PI * U * R; }
 
       function vel(x, y) {
         var dx = x - cx, dy = y - cy, r2 = dx * dx + dy * dy;
@@ -1190,13 +1222,27 @@
         cy = pr.top - hr.top + pr.height / 2;
         R = pr.width / 2 + 10;
         U = Math.max(45, Math.min(80, W / 18));
-        gammaTarget = G0 * Math.PI * U * R;
-        if (!gamma) gamma = gammaTarget;
+        gammaTarget = gammaFor(alpha);
+        gamma = gammaTarget;
         var n = Math.round(Math.min(520, W * H / 2600));
         parts = [];
         for (var i = 0; i < n; i++) { var p = {}; spawn(p, true); parts.push(p); }
         ctx.fillStyle = '#0c0e12'; ctx.fillRect(0, 0, W, H);
         if (reduce) drawStatic();
+      }
+      /* Magnus force: upward (on screen) for clockwise spin with flow from the left */
+      function drawLift(cl) {
+        if (cl < 0.05) return;
+        var y0 = cy - R - 12, len = Math.min(cy - R - 40, 10 + cl * 9), y1 = y0 - len;
+        if (len < 12) return;
+        ctx.save();
+        ctx.setLineDash([]); ctx.lineWidth = 1.5;
+        ctx.strokeStyle = ctx.fillStyle = 'rgba(200,169,110,0.9)';
+        ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1 + 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(cx - 5, y1 + 9); ctx.lineTo(cx + 5, y1 + 9); ctx.closePath(); ctx.fill();
+        ctx.font = '10px "Space Mono", monospace'; ctx.textBaseline = 'middle';
+        ctx.fillText('MAGNUS LIFT', cx + 10, y1 + 6);
+        ctx.restore();
       }
       function drawStatic() {
         ctx.fillStyle = '#0c0e12'; ctx.fillRect(0, 0, W, H);
@@ -1209,6 +1255,7 @@
           }
           ctx.stroke();
         }
+        drawLift(gamma / (U * R));
       }
       var last = 0, ring = 0;
       function frame(t) {
@@ -1232,10 +1279,11 @@
         /* the spinning cylinder: a faint dashed ring turning with the circulation */
         ring += dt * (gamma / (2 * Math.PI * R * R));
         ctx.save();
-        ctx.translate(cx, cy); ctx.rotate(-ring);
+        ctx.translate(cx, cy); ctx.rotate(ring);   // clockwise on screen: top surface moves with the flow
         ctx.setLineDash([2, 10]); ctx.strokeStyle = 'rgba(200,169,110,0.35)';
         ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
+        drawLift(gamma / (U * R));   // current C_L
         raf = requestAnimationFrame(frame);
       }
       function start() { if (!raf && !reduce && visible) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -1245,15 +1293,14 @@
         start();
         new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; start(); }).observe(hero);
         document.addEventListener('visibilitychange', function () { visible = !document.hidden; start(); });
-        /* pointer sets the spin: higher on the screen, faster rotation */
-        if (window.matchMedia('(hover: hover)').matches) {
-          hero.addEventListener('pointermove', function (e) {
-            var f = 1 - e.clientY / innerHeight;           // 0 bottom .. 1 top
-            gammaTarget = (0.2 + f * 2.4) * Math.PI * U * R;
-          });
-          hero.addEventListener('pointerleave', function () { gammaTarget = G0 * Math.PI * U * R; });
-        }
       }
+      if (spinIn) spinIn.addEventListener('input', function () {
+        alpha = parseFloat(spinIn.value);
+        spinOut.textContent = alpha.toFixed(2);
+        clOut.textContent = (2 * Math.PI * alpha).toFixed(2);
+        gammaTarget = gammaFor(alpha);
+        if (reduce) { gamma = gammaTarget; drawStatic(); }
+      });
       var rt;
       addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
       window.addEventListener('load', layout);
