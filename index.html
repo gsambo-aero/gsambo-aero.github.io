@@ -15,10 +15,12 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
+    html, body { background: #0c0e12; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -133,7 +135,7 @@
       color: var(--text);
       margin-bottom: 1rem;
     }
-    .hero-name span { color: var(--accent); }
+    .hero-name .name-line + .name-line span { color: var(--accent); }
     .hero-title {
       font-size: 1.1rem;
       color: var(--text-muted);
@@ -238,6 +240,7 @@
       line-height: 1.8;
     }
     .about-text p strong { color: var(--text); font-weight: 500; }
+    .about-text p.section-label { color: var(--accent); font-size: 11px; margin-bottom: 0.75rem; line-height: 1.7; }
     .about-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -486,6 +489,104 @@
       letter-spacing: 0.05em;
     }
 
+    /* ── MOTION ── */
+    :root {
+      --ease-out-expo: cubic-bezier(.16,1,.3,1);
+      --ease-out-quint: cubic-bezier(.22,1,.36,1);
+      --ease-state: cubic-bezier(.4,0,.2,1);
+    }
+
+    /* scroll progress hairline */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px;
+      z-index: 101; pointer-events: none;
+      background: var(--accent);
+      transform-origin: left; transform: scaleX(var(--p, 0));
+      box-shadow: 0 0 8px rgba(200,169,110,.35);
+    }
+
+    /* nav tightens once the page scrolls */
+    nav { transition: padding .3s var(--ease-state), background .3s var(--ease-state); }
+    nav.is-scrolled { padding-top: .8rem; padding-bottom: .8rem; background: rgba(12,14,18,.94); }
+    .nav-links a.is-active { color: var(--accent); }
+
+    /* hero flow field (signature) */
+    .hero-flow {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; pointer-events: none;
+    }
+    .hero::after {
+      /* calm band behind the copy so text never fights the flow */
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(12,14,18,.92) 0%, rgba(12,14,18,.7) 38%, rgba(12,14,18,0) 62%);
+    }
+    .hero-grid { position: relative; z-index: 1; }
+    .hero-caption {
+      position: absolute; z-index: 1; right: 4rem; bottom: 2rem;
+      font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--text-muted); text-align: right;
+      max-width: 340px; line-height: 1.6;
+      padding: .6rem .8rem; background: rgba(12,14,18,.72); backdrop-filter: blur(4px);
+    }
+    .hero-caption b { color: var(--accent2); font-weight: 400; }
+    .hero-caption .hint { display: none; }
+    @media (hover: hover) { .hero-caption .hint { display: inline; } }
+
+    /* entrance choreography: rest state is visible, hiding only via fill-mode */
+    .appear {
+      animation-duration: 1.05s; animation-fill-mode: both;
+      animation-timing-function: var(--ease-out-expo);
+      animation-delay: var(--d, .08s);
+    }
+    .appear--down { animation-name: in-down; animation-duration: .8s; }
+    .appear--soft { animation-name: in-soft; }
+    .appear--mask { animation-name: in-mask; animation-duration: 1.2s; }
+    .appear--btn  { animation-name: in-btn; }
+    .appear--photo { animation-name: in-photo; animation-duration: 1.6s; }
+    .appear--fade { animation-name: in-fade; animation-duration: 1.4s; }
+    .appear.is-in { animation: none; opacity: 1; transform: none; filter: none; }
+    @keyframes in-down  { from { opacity: 0; transform: translateY(-16px); } }
+    @keyframes in-soft  { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
+    @keyframes in-mask  { from { transform: translateY(105%); } }
+    @keyframes in-btn   { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+    @keyframes in-photo { from { opacity: 0; transform: scale(1.08); filter: blur(10px); } }
+    @keyframes in-fade  { from { opacity: 0; } }
+    .name-line { display: block; overflow: hidden; padding-bottom: .06em; }
+    .name-line > span { display: inline-block; }
+    .hero-photo-wrap { overflow: visible; }
+    .hero-photo-clip { overflow: hidden; position: relative; }
+
+    /* scroll reveals (only hidden when JS runs) */
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translate3d(var(--x, 0px), var(--y, 30px), 0);
+      transition: opacity var(--dur, .8s) var(--ease-out-quint) var(--d, 0s),
+                  transform var(--dur, .8s) var(--ease-out-quint) var(--d, 0s);
+    }
+    .js [data-reveal="scale"] { transform: scale(.95); }
+    .js [data-reveal].is-in { opacity: 1; transform: none; }
+    /* once revealed, hand transform back to hover states */
+    .js [data-reveal].is-done { transition: opacity .3s, border-color .3s; }
+
+    .stat-num { font-variant-numeric: tabular-nums; }
+
+    /* tactile, accessible controls */
+    .btn { transition: background .2s var(--ease-state), color .2s var(--ease-state), border-color .2s var(--ease-state), transform .15s var(--ease-state); }
+    .btn:active { transform: scale(.97); }
+    a:focus-visible, button:focus-visible {
+      outline: 1px solid var(--accent); outline-offset: 3px;
+    }
+    .project-card:focus-visible { outline-offset: -1px; border-color: var(--accent); }
+    .project-img { transition: transform .7s var(--ease-out-quint); }
+    .project-arrow { transition: transform .25s var(--ease-state), opacity .25s var(--ease-state); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .appear { animation: none !important; opacity: 1; transform: none; filter: none; }
+      .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+      .project-img, .btn { transition: none; }
+    }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       nav { padding: 1rem 1.5rem; position: relative; }
@@ -533,6 +634,12 @@
       .skills-grid { grid-template-columns: 1fr; }
 
       footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+
+      nav.is-scrolled { padding-top: 1rem; padding-bottom: 1rem; }
+      .nav-toggle { min-width: 44px; min-height: 44px; }
+      .hero::after { background: linear-gradient(180deg, rgba(12,14,18,.15) 0%, rgba(12,14,18,.85) 55%, rgba(12,14,18,.95) 100%); }
+      .hero-caption { position: relative; right: auto; bottom: auto; margin: 2.5rem auto 0; text-align: center; padding: 0 1.5rem; }
+      .hero { flex-direction: column; justify-content: center; }
     }
   </style>
   <!-- Google tag (gtag.js) -->
@@ -546,11 +653,13 @@
 </head>
 <body>
 
+  <div class="scroll-progress" aria-hidden="true"></div>
+
   <!-- NAV -->
-  <nav>
+  <nav class="appear appear--down" style="--d:0s">
     <a href="#" class="nav-logo">G. Sambo</a>
-    <button class="nav-toggle" aria-label="Toggle navigation menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <ul class="nav-links">
+    <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+    <ul class="nav-links" id="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#skills">Skills</a></li>
@@ -562,25 +671,32 @@
 
   <!-- HERO -->
   <section class="hero" id="home">
+    <canvas class="hero-flow" aria-hidden="true"></canvas>
     <div class="hero-grid">
       <div class="hero-content">
-        <p class="hero-tag">Aeronautical Engineer · MSc Politecnico di Milano · Maritime &amp; Offshore</p>
-        <h1 class="hero-name">Giovanni<br><span>Sambo</span></h1>
-        <p class="hero-title">
+        <p class="hero-tag appear appear--soft" style="--d:.2s">Aeronautical Engineer · MSc Politecnico di Milano · Maritime &amp; Offshore</p>
+        <h1 class="hero-name">
+          <span class="name-line"><span class="appear appear--mask" style="--d:.35s">Giovanni</span></span>
+          <span class="name-line"><span class="appear appear--mask" style="--d:.5s">Sambo</span></span>
+        </h1>
+        <p class="hero-title appear appear--soft" style="--d:.75s">
           I study how fluids push on structures: rotor sails on ships, wind turbines, wings and vehicles.
           Wind tunnel testing and CFD, now pointed at the maritime and offshore world.
         </p>
         <div class="hero-links">
-          <a href="#projects" class="btn">View Projects</a>
-          <a href="mailto:giosambo2001@gmail.com" class="btn btn-outline">Get in touch</a>
-          <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" class="btn btn-outline">LinkedIn</a>
+          <a href="#projects" class="btn appear appear--btn" style="--d:.95s">View Projects</a>
+          <a href="mailto:giosambo2001@gmail.com" class="btn btn-outline appear appear--btn" style="--d:1.05s">Get in touch</a>
+          <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" rel="noopener" class="btn btn-outline appear appear--btn" style="--d:1.15s">LinkedIn</a>
         </div>
       </div>
 
-      <div class="hero-photo-wrap">
-        <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo" />
+      <div class="hero-photo-wrap appear appear--fade" style="--d:.3s">
+        <div class="hero-photo-clip">
+          <img src="images/bus-job.jpeg" alt="Giovanni Sambo instrumenting a wind tunnel model" class="hero-photo appear appear--photo" style="--d:.3s" />
+        </div>
       </div>
     </div>
+    <p class="hero-caption appear appear--fade" style="--d:1.4s">Live: potential flow past a <b>spinning cylinder</b>. The Magnus effect behind my thesis on rotor sails.<span class="hint"> Move your cursor up or down to change the spin.</span></p>
   </section>
 
   <hr class="divider" />
@@ -589,42 +705,42 @@
   <section class="about" id="about">
     <div class="about-grid">
       <div class="about-text">
-        <p class="section-label">About me</p>
-        <h2 class="section-title" style="margin-bottom:1.5rem;">Building things,<br>understanding why they work.</h2>
-        <p>
+        <p class="section-label" data-reveal>About me</p>
+        <h2 class="section-title" style="margin-bottom:1.5rem;" data-reveal>Building things,<br>understanding why they work.</h2>
+        <p data-reveal>
           I'm an aeronautical engineer (MSc, Politecnico di Milano, October 2026). My thesis studied <strong>Flettner rotors</strong>, spinning cylinders that use the Magnus effect to give ships wind-assisted propulsion: a wind tunnel campaign reaching full-scale Reynolds numbers, extended with OpenFOAM CFD on an HPC cluster.
         </p>
-        <p>
+        <p data-reveal>
           That project pointed me toward the sea. I'm now focusing on <strong>maritime, offshore and subsea engineering</strong>: offshore wind, marine hydrodynamics and underwater robotics. The toolbox carries over directly: the same RANS solvers, the same experimental discipline, the same habit of validating models against measurements.
         </p>
-        <p>
+        <p data-reveal>
           The water is also familiar ground. I hold an <strong>Advanced scuba diving</strong> certification, grew up on multi-day sailing trips, worked as a lifeguard and played competitive water polo for years, captaining the Under 17 team. I'm comfortable at sea, and I work best in teams that depend on each other.
         </p>
-        <div class="about-stats">
-          <div class="stat-box">
+        <div class="about-stats" data-count-group data-stagger="100">
+          <div class="stat-box" data-reveal>
             <div class="stat-num">1:6</div>
             <div class="stat-label">Scale rotor sail tested at full-scale Re</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">8</div>
+          <div class="stat-box" data-reveal>
+            <div class="stat-num" data-count="8">8</div>
             <div class="stat-label">Missions in a Pipistrel flight test campaign</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">9M</div>
+          <div class="stat-box" data-reveal>
+            <div class="stat-num" data-count="9" data-suffix="M">9M</div>
             <div class="stat-label">Cells in OpenFOAM validation meshes</div>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" data-reveal>
             <div class="stat-num">ADV</div>
             <div class="stat-label">Scuba diver · sailor · water polo</div>
           </div>
         </div>
       </div>
 
-      <div class="about-photos">
-        <img src="images/pipistrel-team.jpeg" alt="Pipistrel flight test team" class="about-photo about-photo-wide" />
-        <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="about-photo" />
-        <img src="images/drone-job.jpeg" alt="Building the drone" class="about-photo" />
-        <img src="images/team_pallanuoto.jpeg" alt="Water polo team" class="about-photo" />
+      <div class="about-photos" data-stagger="110">
+        <img src="images/pipistrel-team.jpeg" alt="Pipistrel flight test team" class="about-photo about-photo-wide" loading="lazy" data-reveal="scale" />
+        <img src="images/windtunnel-flettner.jpeg" alt="Flettner rotor in the GVPM wind tunnel" class="about-photo" loading="lazy" data-reveal="scale" />
+        <img src="images/drone-job.jpeg" alt="Building the drone" class="about-photo" loading="lazy" data-reveal="scale" />
+        <img src="images/team_pallanuoto.jpeg" alt="Water polo team" class="about-photo" loading="lazy" data-reveal="scale" />
       </div>
     </div>
   </section>
@@ -633,16 +749,16 @@
 
   <!-- PROJECTS -->
   <section class="projects" id="projects">
-    <p class="section-label">Work</p>
-    <h2 class="section-title">Projects</h2>
+    <p class="section-label" data-reveal>Work</p>
+    <h2 class="section-title" data-reveal>Projects</h2>
 
-    <div class="projects-grid">
+    <div class="projects-grid" data-stagger="90">
 
       <!-- 1. Flettner Rotor: MSc thesis -->
-      <a href="projects/flettner-rotor.html" class="project-card">
+      <a href="projects/flettner-rotor.html" class="project-card" data-reveal>
         <span class="badge-soon">Completed</span>
         <div class="project-img-wrap">
-          <img src="images/windtunnel-flettner.jpeg" alt="Flettner Rotor wind tunnel" class="project-img">
+          <img src="images/windtunnel-flettner.jpeg" alt="Flettner Rotor wind tunnel" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">MSc Thesis · Wind · Experimental</p>
@@ -654,9 +770,9 @@
       </a>
 
       <!-- 4. Wind Turbine -->
-      <a href="projects/wind-turbine.html" class="project-card">
+      <a href="projects/wind-turbine.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/turbina_eolica.png" alt="Wind turbine design" class="project-img">
+          <img src="images/turbina_eolica.png" alt="Wind turbine design" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Wind Energy · Aeroelasticity</p>
@@ -668,9 +784,9 @@
       </a>
 
       <!-- 2. Flight Testing -->
-      <a href="projects/flight-testing.html" class="project-card">
+      <a href="projects/flight-testing.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/Pipistrel_flight.jpg" alt="Pipistrel Virus SW121A" class="project-img">
+          <img src="images/Pipistrel_flight.jpg" alt="Pipistrel Virus SW121A" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Flight Testing · Industry · 2025</p>
@@ -681,9 +797,9 @@
       </a>
 
       <!-- 3. CFD F1 -->
-      <a href="projects/f1-cfd.html" class="project-card">
+      <a href="projects/f1-cfd.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/CFD_front_wing.png" alt="F1 front wing CFD" class="project-img">
+          <img src="images/CFD_front_wing.png" alt="F1 front wing CFD" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">CFD · SU2 · Motorsport</p>
@@ -694,9 +810,9 @@
       </a>
 
       <!-- 5. Bus Aero -->
-      <a href="projects/bus-aerodynamics.html" class="project-card">
+      <a href="projects/bus-aerodynamics.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/bus-windtunnel.jpeg" alt="Bus wind tunnel aerodynamics" class="project-img">
+          <img src="images/bus-windtunnel.jpeg" alt="Bus wind tunnel aerodynamics" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">CFD · OpenFOAM · Experimental</p>
@@ -708,7 +824,7 @@
       </a>
 
       <!-- 6. eVTOL PIV -->
-      <a href="projects/evtol-piv.html" class="project-card">
+      <a href="projects/evtol-piv.html" class="project-card" data-reveal>
         <div class="project-img-wrap" style="position:relative;">
           <div class="slider" id="evtol-slider" style="display:flex; width:100%; height:100%; transition: none;">
             <img src="images/airfoil-lab.jpeg" alt="eVTOL PIV lab" class="project-img" style="min-width:100%; flex-shrink:0;" />
@@ -731,9 +847,9 @@
       </a>
 
       <!-- 7. Truck Rollover -->
-      <a href="projects/truck-rollover.html" class="project-card">
+      <a href="projects/truck-rollover.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/wind-truck.png" alt="Truck crosswind simulation" class="project-img">
+          <img src="images/wind-truck.png" alt="Truck crosswind simulation" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">MATLAB · Dynamics · Wind</p>
@@ -749,9 +865,9 @@
       </div>
 
       <!-- 8. Drone Maturità -->
-      <a href="projects/drone-maturita.html" class="project-card project-card-sm" style="grid-column: 2 / 3;">
+      <a href="projects/drone-maturita.html" class="project-card project-card-sm" data-reveal style="grid-column: 2 / 3;">
         <div class="project-img-wrap">
-          <img src="images/drone-maturita.jpeg" alt="High school drone project" class="project-img">
+          <img src="images/drone-maturita.jpeg" alt="High school drone project" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Where it started · 2019</p>
@@ -768,10 +884,10 @@
   <hr class="divider" />
 
   <section class="skills" id="skills">
-    <p class="section-label">Technical stack</p>
-    <h2 class="section-title">Skills</h2>
-    <div class="skills-grid">
-      <div class="skill-group">
+    <p class="section-label" data-reveal>Technical stack</p>
+    <h2 class="section-title" data-reveal>Skills</h2>
+    <div class="skills-grid" data-stagger="80">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">CFD & Simulation</p>
         <ul class="skill-list">
           <li>OpenFOAM - RANS / URANS, SST &amp; SST-LM</li>
@@ -781,7 +897,7 @@
           <li>Mesh convergence &amp; validation</li>
         </ul>
       </div>
-      <div class="skill-group">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">Experimental</p>
         <ul class="skill-list">
           <li>Wind tunnel testing (GVPM, PoliMi)</li>
@@ -792,7 +908,7 @@
           <li>Flight test DAQ - DEWESoft</li>
         </ul>
       </div>
-      <div class="skill-group">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">Wind Energy</p>
         <ul class="skill-list">
           <li>Cp-Lambda - aero-servo-elastic (BEM)</li>
@@ -801,7 +917,7 @@
           <li>DLC load assessment</li>
         </ul>
       </div>
-      <div class="skill-group">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">Programming & HPC</p>
         <ul class="skill-list">
           <li>MATLAB - advanced</li>
@@ -810,14 +926,14 @@
           <li>Linux HPC cluster (SGE), Bash</li>
         </ul>
       </div>
-      <div class="skill-group">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">CAD</p>
         <ul class="skill-list">
           <li>SolidWorks</li>
           <li>Autodesk Inventor</li>
         </ul>
       </div>
-      <div class="skill-group">
+      <div class="skill-group" data-reveal>
         <p class="skill-group-title">Languages</p>
         <ul class="skill-list">
           <li>Italian - native</li>
@@ -833,12 +949,12 @@
 
   <!-- BEYOND ENGINEERING -->
   <section class="projects" id="extra" style="background:var(--bg2);">
-    <p class="section-label">Beyond Engineering</p>
-    <h2 class="section-title">Life outside the lab</h2>
+    <p class="section-label" data-reveal>Beyond Engineering</p>
+    <h2 class="section-title" data-reveal>Life outside the lab</h2>
     <div class="projects-grid" style="max-width:400px; margin-left:max(0px, calc((100% - 1100px) / 2)); margin-right:auto;">
-      <a href="extra.html" class="project-card">
+      <a href="extra.html" class="project-card" data-reveal>
         <div class="project-img-wrap">
-          <img src="images/personal-3.jpeg" alt="Beyond Engineering" class="project-img">
+          <img src="images/personal-3.jpeg" alt="Beyond Engineering" class="project-img" loading="lazy">
         </div>
         <div class="project-info">
           <p class="project-tag">Sport · Travel · People</p>
@@ -855,16 +971,16 @@
   <!-- CONTACT -->
   <section class="contact" id="contact">
     <div class="contact-inner">
-      <p class="section-label">Get in touch</p>
-      <h2 class="contact-title">Let's talk.</h2>
-      <p class="contact-sub">
+      <p class="section-label" data-reveal>Get in touch</p>
+      <h2 class="contact-title" data-reveal>Let's talk.</h2>
+      <p class="contact-sub" data-reveal>
         I graduated in October 2026 with an MSc in Aeronautical Engineering from Politecnico di Milano and I'm available immediately.
         Open to roles in offshore and marine engineering, subsea robotics, hydro- and aerodynamics, CFD and wind energy, in Italy and across Europe.
       </p>
-      <div class="contact-links">
+      <div class="contact-links" data-reveal>
         <a href="mailto:giosambo2001@gmail.com" class="btn">Email me</a>
         <a href="giovanni-sambo-cv.pdf" download class="btn">Download CV ↓</a>
-        <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" class="btn btn-outline">LinkedIn</a>
+        <a href="https://linkedin.com/in/giovanni-sambo-245794235" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
       </div>
     </div>
   </section>
@@ -886,6 +1002,209 @@
       document.getElementById('dot-0').style.opacity = evtolIdx === 0 ? '1' : '0.3';
       document.getElementById('dot-1').style.opacity = evtolIdx === 1 ? '1' : '0.3';
     }
+  </script>
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* entrance: release transforms once done; never leave anything hidden */
+      var appearEls = document.querySelectorAll('.appear');
+      appearEls.forEach(function (el) {
+        el.addEventListener('animationend', function (e) { if (e.target === el) el.classList.add('is-in'); });
+      });
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var running = Array.prototype.some.call(appearEls, function (el) {
+          return (el.getAnimations ? el.getAnimations() : []).some(function (a) {
+            return a.playState === 'running' || a.playState === 'finished';
+          });
+        });
+        if (!running) appearEls.forEach(function (el) { el.classList.add('is-in'); });
+      }); });
+
+      /* scroll reveals with per-group stagger */
+      document.querySelectorAll('[data-stagger]').forEach(function (group) {
+        var step = +group.dataset.stagger;
+        group.querySelectorAll('[data-reveal]').forEach(function (el, i) {
+          el.style.setProperty('--d', (i % 6) * step + 'ms');
+        });
+      });
+      var revealEls = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && !reduce) {
+        var revealIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            var el = e.target;
+            el.classList.add('is-in');
+            revealIO.unobserve(el);
+            el.addEventListener('transitionend', function done(ev) {
+              if (ev.propertyName !== 'transform') return;
+              el.classList.add('is-done');
+              el.removeEventListener('transitionend', done);
+            });
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        revealEls.forEach(function (el) { revealIO.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('is-in', 'is-done'); });
+      }
+
+      /* count-up stats: final values live in the HTML */
+      function countUp(el, duration, delay) {
+        var to = parseFloat(el.dataset.count), suffix = el.dataset.suffix || '';
+        el.textContent = '0' + suffix;
+        setTimeout(function () {
+          var t0 = performance.now();
+          requestAnimationFrame(function f(now) {
+            var t = Math.min(1, (now - t0) / duration);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3))) + suffix;
+            if (t < 1) requestAnimationFrame(f);
+          });
+        }, delay);
+      }
+      if ('IntersectionObserver' in window && !reduce) {
+        var countIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            countIO.unobserve(e.target);
+            e.target.querySelectorAll('[data-count]').forEach(function (el, i) {
+              countUp(el, 1500 + i * 80, 480 + i * 90);
+            });
+          });
+        }, { threshold: 0.25 });
+        document.querySelectorAll('[data-count-group]').forEach(function (g) { countIO.observe(g); });
+      }
+
+      /* nav: scrolled state, progress hairline, active section */
+      var nav = document.querySelector('nav');
+      var bar = document.querySelector('.scroll-progress');
+      var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+      var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var ticking = false;
+      function onScroll() {
+        ticking = false;
+        var y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+        nav.classList.toggle('is-scrolled', y > 24);
+        bar.style.setProperty('--p', max > 0 ? Math.min(1, y / max) : 0);
+        var current = -1;
+        sections.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < innerHeight * 0.4) current = i; });
+        links.forEach(function (a, i) { a.classList.toggle('is-active', i === current); });
+      }
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+      onScroll();
+
+      /* mobile menu */
+      var toggle = document.querySelector('.nav-toggle');
+      var menu = document.getElementById('nav-links');
+      toggle.addEventListener('click', function () {
+        var open = menu.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a')) { menu.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+      });
+
+      /* signature: potential flow past a spinning cylinder (Magnus effect).
+         The cylinder sits behind the portrait; particles stream around it. */
+      var hero = document.querySelector('.hero');
+      var canvas = document.querySelector('.hero-flow');
+      var photo = document.querySelector('.hero-photo-wrap');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var W, H, dpr, cx, cy, R, U = 70, gamma = 0, gammaTarget = 0, parts = [], visible = true, raf = 0;
+      var G0 = 1.3; // circulation as a multiple of pi*U*R (below 4: stagnation points stay on the surface)
+
+      function vel(x, y) {
+        var dx = x - cx, dy = y - cy, r2 = dx * dx + dy * dy;
+        if (r2 < R * R) return null;
+        var k = R * R / r2, r = Math.sqrt(r2);
+        var c = dx / r, s = dy / r;
+        var ur = U * (1 - k) * c;
+        var ut = -U * (1 + k) * s + gamma / (2 * Math.PI * r);
+        return [ur * c - ut * s, ur * s + ut * c];
+      }
+      function spawn(p, anywhere) {
+        p.x = anywhere ? Math.random() * W : -10 - Math.random() * 40;
+        p.y = Math.random() * H;
+        p.age = 0; p.life = 12 + Math.random() * 14;
+      }
+      function layout() {
+        var hr = hero.getBoundingClientRect(), pr = photo.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = hr.width; H = hr.height;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = pr.left - hr.left + pr.width / 2;
+        cy = pr.top - hr.top + pr.height / 2;
+        R = Math.min(pr.width, pr.height) * 0.55;
+        U = Math.max(45, Math.min(80, W / 18));
+        gammaTarget = G0 * Math.PI * U * R;
+        if (!gamma) gamma = gammaTarget;
+        var n = Math.round(Math.min(520, W * H / 2600));
+        parts = [];
+        for (var i = 0; i < n; i++) { var p = {}; spawn(p, true); parts.push(p); }
+        ctx.fillStyle = '#0c0e12'; ctx.fillRect(0, 0, W, H);
+        if (reduce) drawStatic();
+      }
+      function drawStatic() {
+        ctx.fillStyle = '#0c0e12'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(126,184,212,0.22)'; ctx.lineWidth = 1;
+        for (var y0 = 8; y0 < H; y0 += 18) {
+          var x = 0, y = y0; ctx.beginPath(); ctx.moveTo(x, y);
+          for (var i = 0; i < 900 && x < W; i++) {
+            var v = vel(x, y); if (!v) break;
+            var m = Math.hypot(v[0], v[1]) || 1; x += v[0] / m * 3; y += v[1] / m * 3; ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+      var last = 0, ring = 0;
+      function frame(t) {
+        raf = 0;
+        if (!visible) return;
+        var dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
+        gamma += (gammaTarget - gamma) * Math.min(1, dt * 2);
+        ctx.fillStyle = 'rgba(12,14,18,0.06)'; ctx.fillRect(0, 0, W, H);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(126,184,212,0.45)';
+        ctx.beginPath();
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i], v = vel(p.x, p.y);
+          p.age += dt;
+          if (!v || p.x > W + 10 || p.y < -10 || p.y > H + 10 || p.age > p.life) { spawn(p, p.age > p.life); continue; }
+          var nx = p.x + v[0] * dt, ny = p.y + v[1] * dt;
+          ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny);
+          p.x = nx; p.y = ny;
+        }
+        ctx.stroke();
+        /* the spinning cylinder: a faint dashed ring turning with the circulation */
+        ring += dt * (gamma / (2 * Math.PI * R * R));
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(-ring);
+        ctx.setLineDash([2, 10]); ctx.strokeStyle = 'rgba(200,169,110,0.35)';
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        raf = requestAnimationFrame(frame);
+      }
+      function start() { if (!raf && !reduce && visible) { last = 0; raf = requestAnimationFrame(frame); } }
+
+      layout();
+      if (!reduce) {
+        start();
+        new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; start(); }).observe(hero);
+        document.addEventListener('visibilitychange', function () { visible = !document.hidden; start(); });
+        /* pointer sets the spin: higher on the screen, faster rotation */
+        if (window.matchMedia('(hover: hover)').matches) {
+          hero.addEventListener('pointermove', function (e) {
+            var f = 1 - e.clientY / innerHeight;           // 0 bottom .. 1 top
+            gammaTarget = (0.2 + f * 2.4) * Math.PI * U * R;
+          });
+          hero.addEventListener('pointerleave', function () { gammaTarget = G0 * Math.PI * U * R; });
+        }
+      }
+      var rt;
+      addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
+      window.addEventListener('load', layout);
+    })();
   </script>
 </body>
 </html>
