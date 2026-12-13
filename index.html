@@ -569,13 +569,8 @@
       padding: .6rem .8rem; background: rgba(12,14,18,.72); backdrop-filter: blur(4px);
     }
     .hero-caption b { color: var(--accent2); font-weight: 400; }
-    .flow-panel { text-align: left; width: 300px; max-width: none; padding: .8rem 1rem; border: 0.5px solid var(--border); }
-    .flow-panel p { margin-bottom: .6rem; }
-    .flow-panel label { text-transform: none; letter-spacing: .06em; font-size: 11px; display: flex; justify-content: space-between; gap: 1rem; color: var(--text); }
-    .flow-panel output { color: var(--accent); font-variant-numeric: tabular-nums; }
-    .flow-panel input[type=range] { width: 100%; height: 28px; margin: .2rem 0 .3rem; accent-color: var(--accent); cursor: pointer; }
-    .flow-panel .flow-read { margin: 0; text-transform: none; letter-spacing: .04em; font-size: 11px; }
-    .flow-panel sub { font-size: 8px; }
+    .hero-caption .hint { display: none; }
+    @media (hover: hover) { .hero-caption .hint { display: inline; } }
 
     /* entrance choreography: rest state is visible, hiding only via fill-mode */
     .appear {
@@ -701,9 +696,7 @@
       nav.is-scrolled { padding-top: 1rem; padding-bottom: 1rem; }
       .nav-toggle { min-width: 44px; min-height: 44px; }
       .hero::after { background: linear-gradient(180deg, rgba(12,14,18,.15) 0%, rgba(12,14,18,.85) 55%, rgba(12,14,18,.95) 100%); }
-      .hero-caption { position: relative; right: auto; bottom: auto; margin: 2.5rem auto 0; }
-      .flow-panel { width: 100%; max-width: 340px; }
-      .flow-panel input[type=range] { height: 44px; }
+      .hero-caption { position: relative; right: auto; bottom: auto; margin: 2.5rem auto 0; text-align: center; }
       .hero { flex-direction: column; justify-content: center; }
     }
   </style>
@@ -769,12 +762,7 @@
         <p class="hero-seq-label" aria-live="polite">Wind tunnel model prep</p>
       </div>
     </div>
-    <div class="hero-caption flow-panel appear appear--fade" style="--d:1.4s">
-      <p>Live: potential flow past a <b>spinning cylinder</b>, the Magnus effect behind my thesis on rotor sails.</p>
-      <label for="spin">Spin ratio α = ωR/U <output id="spin-val" for="spin">0.65</output></label>
-      <input type="range" id="spin" min="0" max="2.5" step="0.05" value="0.65" />
-      <p class="flow-read">Ideal (inviscid) lift coefficient C<sub>L</sub> = 2πα = <output id="cl-val">4.08</output></p>
-    </div>
+    <p class="hero-caption appear appear--fade" style="--d:1.4s">Live: potential flow past a <b>spinning cylinder</b>. The Magnus effect behind my thesis on rotor sails.<span class="hint"> Move your cursor up or down to change the spin.</span></p>
   </section>
 
   <hr class="divider" />
@@ -1223,8 +1211,7 @@
       var ctx = canvas.getContext('2d');
       var W, H, dpr, cx, cy, R, U = 70, gamma = 0, gammaTarget = 0, parts = [], visible = true, raf = 0;
       // spin ratio alpha = omega*R/U; circulation Gamma = 2*pi*R*(omega*R) = 2*pi*alpha*U*R; ideal C_L = 2*pi*alpha
-      var spinIn = document.getElementById('spin'), spinOut = document.getElementById('spin-val'), clOut = document.getElementById('cl-val');
-      var alpha = spinIn ? parseFloat(spinIn.value) : 0.65;
+      var ALPHA0 = 0.65, alpha = ALPHA0;
       function gammaFor(a) { return 2 * a * Math.PI * U * R; }
 
       function vel(x, y) {
@@ -1323,13 +1310,15 @@
         new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; start(); }).observe(hero);
         document.addEventListener('visibilitychange', function () { visible = !document.hidden; start(); });
       }
-      if (spinIn) spinIn.addEventListener('input', function () {
-        alpha = parseFloat(spinIn.value);
-        spinOut.textContent = alpha.toFixed(2);
-        clOut.textContent = (2 * Math.PI * alpha).toFixed(2);
-        gammaTarget = gammaFor(alpha);
-        if (reduce) { gamma = gammaTarget; drawStatic(); }
-      });
+      /* pointer sets the spin ratio: higher on the screen, faster rotation; the lift arrow follows */
+      if (!reduce && window.matchMedia('(hover: hover)').matches) {
+        hero.addEventListener('pointermove', function (e) {
+          var f = Math.max(0, Math.min(1, 1 - e.clientY / innerHeight));   // 0 bottom .. 1 top
+          alpha = 0.1 + f * 1.4;
+          gammaTarget = gammaFor(alpha);
+        });
+        hero.addEventListener('pointerleave', function () { alpha = ALPHA0; gammaTarget = gammaFor(alpha); });
+      }
       var rt;
       addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
       window.addEventListener('load', layout);
